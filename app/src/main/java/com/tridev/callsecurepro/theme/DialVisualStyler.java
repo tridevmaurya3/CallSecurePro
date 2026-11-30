@@ -4,6 +4,11 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
+import android.widget.TextView;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -37,12 +42,31 @@ public final class DialVisualStyler {
         MaterialButton callButton = root.findViewById(R.id.callButton);
 
         if (inputLayout != null) {
-            inputLayout.setBoxBackgroundColor(colors.inputBackground);
-            inputLayout.setBoxStrokeColor(colors.outline);
+            inputLayout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_NONE);
         }
         if (numberInput != null) {
             numberInput.setTextColor(colors.numberText);
             numberInput.setHintTextColor(colors.secondaryText);
+        }
+
+        TextView title = root.findViewById(R.id.dialHeaderTitle);
+        if (title != null) title.setTextColor(colors.numberText);
+        View contact = root.findViewById(R.id.dialContactMatch);
+        if (contact != null) {
+            GradientDrawable card = new GradientDrawable();
+            card.setColor(colors.utilityBackground);
+            card.setCornerRadius(dp(context, 16));
+            contact.setBackground(card);
+            TextView name = root.findViewById(R.id.dialMatchName);
+            TextView number = root.findViewById(R.id.dialMatchNumber);
+            TextView initial = root.findViewById(R.id.dialMatchInitial);
+            name.setTextColor(colors.numberText);
+            number.setTextColor(colors.secondaryText);
+            initial.setTextColor(colors.numberText);
+            GradientDrawable avatar = new GradientDrawable();
+            avatar.setShape(GradientDrawable.OVAL);
+            avatar.setColor(colors.keyBackground);
+            initial.setBackground(avatar);
         }
 
         List<Integer> keyIds = Arrays.asList(
@@ -116,7 +140,7 @@ public final class DialVisualStyler {
                 break;
             case BLUE_CIRCLE:
             case BLUE_ROUNDED:
-                fillColors = new int[]{Color.rgb(32, 118, 232), Color.rgb(32, 118, 232)};
+                fillColors = new int[]{Color.rgb(44, 142, 238), Color.rgb(15, 108, 189)};
                 break;
             case PURPLE_CIRCLE:
                 fillColors = new int[]{Color.rgb(161, 42, 214), Color.rgb(161, 42, 214)};
@@ -158,6 +182,7 @@ public final class DialVisualStyler {
             background.setStroke(outlineWidth, outlineColor);
         }
 
+        button.setBackgroundTintList(null);
         button.setBackground(background);
         button.setIconTint(ColorStateList.valueOf(iconColor));
     }
@@ -194,7 +219,7 @@ public final class DialVisualStyler {
                 break;
             case LIGHT:
             default:
-                colors = new int[]{Color.rgb(250, 251, 253), Color.rgb(245, 247, 250)};
+                colors = new int[]{Color.rgb(248, 251, 255), Color.rgb(233, 242, 253)};
                 break;
         }
         GradientDrawable drawable = new GradientDrawable(orientation, colors);
@@ -217,12 +242,36 @@ public final class DialVisualStyler {
 
         key.setMinWidth(0);
         key.setMinHeight(0);
-        key.setCornerRadius(Math.round(dp(context, 34)));
         key.setTextColor(colors.keyText);
-        key.setBackgroundTintList(ColorStateList.valueOf(colors.keyBackground));
-        key.setStrokeColor(ColorStateList.valueOf(colors.outline));
-        key.setStrokeWidth(theme == ThemePreferences.DialerTheme.MINIMAL ? 0 : 1);
-        key.setElevation(theme == ThemePreferences.DialerTheme.NEUMORPHIC ? dp(context, 7) : 0f);
+        key.setTextSize(23);
+        key.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        String label = key.getText().toString();
+        SpannableString styled = new SpannableString(label);
+        int line = label.indexOf('\n');
+        if (line >= 0 && line + 1 < label.length()) {
+            styled.setSpan(new RelativeSizeSpan(0.53f), line + 1, label.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        key.setText(styled);
+        boolean glass = theme == ThemePreferences.DialerTheme.LIGHT
+                || theme == ThemePreferences.DialerTheme.BLUE;
+        GradientDrawable face = glass
+                ? new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        new int[]{Color.WHITE, Color.rgb(236, 243, 252), Color.rgb(221, 233, 247)})
+                : new GradientDrawable();
+        if (!glass) face.setColor(colors.keyBackground);
+        face.setShape(GradientDrawable.OVAL);
+        if (theme != ThemePreferences.DialerTheme.MINIMAL) {
+            face.setStroke(Math.max(1, Math.round(dp(context, 1))), colors.outline);
+        }
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.OVAL);
+        mask.setColor(Color.WHITE);
+        key.setBackgroundTintList(null);
+        key.setBackground(new RippleDrawable(ColorStateList.valueOf(Color.argb(40,
+                Color.red(colors.keyText), Color.green(colors.keyText), Color.blue(colors.keyText))), face, mask));
+        key.setElevation(glass ? dp(context, 2)
+                : theme == ThemePreferences.DialerTheme.NEUMORPHIC ? dp(context, 5) : 0f);
     }
 
     private static void styleUtilityButton(

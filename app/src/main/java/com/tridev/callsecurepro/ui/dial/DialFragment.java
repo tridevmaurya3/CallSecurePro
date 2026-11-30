@@ -116,6 +116,9 @@ public class DialFragment extends Fragment {
         setupNumberInput();
         setupKeypad();
         setupActions();
+        binding.dialContactMatch.setOnClickListener(view -> {
+            if (currentContactMatch != null && currentContactMatch.contactUri != null) openOrAddContact();
+        });
         refreshContactPermissionState();
         applyInitialNumberFromArguments();
         refreshSimOptions();
@@ -133,6 +136,7 @@ public class DialFragment extends Fragment {
 
     private void setupNumberInput() {
         binding.dialNumberInput.setShowSoftInputOnFocus(false);
+        binding.dialNumberInput.setLongClickable(true);
         binding.dialNumberInput.setSelection(binding.dialNumberInput.length());
 
         binding.dialNumberInput.addTextChangedListener(new TextWatcher() {
@@ -490,6 +494,12 @@ public class DialFragment extends Fragment {
         if (current.isEmpty()) {
             return;
         }
+        int start = binding.dialNumberInput.getSelectionStart();
+        int end = binding.dialNumberInput.getSelectionEnd();
+        if (start >= 0 && end >= 0 && start != end && binding.dialNumberInput.getText() != null) {
+            binding.dialNumberInput.getText().delete(Math.min(start, end), Math.max(start, end));
+            return;
+        }
         setDialNumber(current.substring(0, current.length() - 1));
     }
 
@@ -554,7 +564,8 @@ public class DialFragment extends Fragment {
     }
 
     private void lookupContactMatch(@NonNull String number) {
-        currentContactMatch = null;
+        int generation = lookupGeneration.incrementAndGet();
+        hideContactMatch();
         if (binding == null) {
             return;
         }
@@ -574,15 +585,17 @@ public class DialFragment extends Fragment {
             return;
         }
 
-        int generation = lookupGeneration.incrementAndGet();
+        Context lookupContext = requireContext().getApplicationContext();
         contactLookupExecutor.execute(() -> {
-            ContactMatch match = queryContactMatch(number);
+            if (generation != lookupGeneration.get()) return;
+            ContactMatch match = queryContactMatch(lookupContext, number);
 
-            if (!isAdded() || generation != lookupGeneration.get()) {
+            android.app.Activity activity = getActivity();
+            if (activity == null || generation != lookupGeneration.get()) {
                 return;
             }
 
-            requireActivity().runOnUiThread(() -> {
+            activity.runOnUiThread(() -> {
                 if (binding == null || generation != lookupGeneration.get()) {
                     return;
                 }
@@ -596,7 +609,7 @@ public class DialFragment extends Fragment {
     }
 
     @Nullable
-    private ContactMatch queryContactMatch(@NonNull String number) {
+    private ContactMatch queryContactMatch(@NonNull Context context, @NonNull String number) {
         Uri lookupUri = Uri.withAppendedPath(
                 ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
                 Uri.encode(number)
@@ -609,7 +622,7 @@ public class DialFragment extends Fragment {
                 ContactsContract.PhoneLookup.NUMBER
         };
 
-        try (Cursor cursor = requireContext().getContentResolver().query(
+        try (Cursor cursor = context.getContentResolver().query(
                 lookupUri,
                 projection,
                 null,
@@ -652,10 +665,22 @@ public class DialFragment extends Fragment {
 
     private void showContactMatch(@NonNull ContactMatch match) {
         currentContactMatch = match;
+        if (binding == null) return;
+        binding.dialMatchName.setText(match.name);
+        binding.dialMatchNumber.setText(match.number);
+        binding.dialMatchInitial.setText(match.name.substring(0, match.name.offsetByCodePoints(0, 1))
+                .toUpperCase(Locale.getDefault()));
+        binding.dialContactMatch.setVisibility(View.VISIBLE);
     }
 
     private void hideContactMatch() {
         currentContactMatch = null;
+        if (binding != null) {
+            binding.dialContactMatch.setVisibility(View.GONE);
+            binding.dialMatchName.setText("");
+            binding.dialMatchNumber.setText("");
+            binding.dialMatchInitial.setText("");
+        }
     }
 
     private void refreshSimOptions() {
