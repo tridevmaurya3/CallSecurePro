@@ -15,7 +15,8 @@
     <com.google.android.material.card.MaterialCardView
         style="@style/Widget.CallSecurePro.Card.Mint"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+            android:tag="csp_page_header">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -86,7 +87,8 @@
         android:layout_height="52dp"
         android:layout_marginTop="6dp"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+            android:tag="csp_zone_header">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -133,7 +135,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:visibility="gone"
-        tools:visibility="gone">
+        tools:visibility="gone"
+            android:tag="csp_zone_peach">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -185,7 +188,8 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="3dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+            android:tag="csp_zone_header">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -216,7 +220,8 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="3dp"
                 android:layout_marginEnd="3dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+            android:tag="csp_zone_peach">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -246,7 +251,8 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginStart="3dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+            android:tag="csp_zone_lavender">
 
                 <LinearLayout
                     android:layout_width="match_parent"

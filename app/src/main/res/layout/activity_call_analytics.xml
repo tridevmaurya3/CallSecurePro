@@ -23,7 +23,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:tag="csp_page_header"
+            android:background="@drawable/bg_premium_page_header"
+            android:padding="@dimen/csp_space_8">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
@@ -67,7 +70,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:visibility="gone">
+            android:visibility="gone"
+            android:tag="csp_zone_peach">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -131,7 +135,8 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="3dp"
-                    android:layout_weight="1">
+                    android:layout_weight="1"
+            android:tag="csp_zone_header">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                         <TextView android:id="@+id/totalCallsValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textAppearance="@style/TextAppearance.CallSecurePro.Number" android:textSize="18sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_total_calls" android:textAppearance="@style/TextAppearance.CallSecurePro.Caption" />
@@ -143,7 +148,8 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="3dp"
-                    android:layout_weight="1">
+                    android:layout_weight="1"
+            android:tag="csp_zone_mint">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                         <TextView android:id="@+id/talkTimeValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 min" android:textAppearance="@style/TextAppearance.CallSecurePro.Number" android:textSize="16sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_talk_time" android:textAppearance="@style/TextAppearance.CallSecurePro.Caption" />
@@ -162,7 +168,8 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="3dp"
-                    android:layout_weight="1">
+                    android:layout_weight="1"
+            android:tag="csp_zone_lavender">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                         <TextView android:id="@+id/averageCallValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 sec" android:textAppearance="@style/TextAppearance.CallSecurePro.Number" android:textSize="16sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_avg_call" android:textAppearance="@style/TextAppearance.CallSecurePro.Caption" />
@@ -174,7 +181,8 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="3dp"
-                    android:layout_weight="1">
+                    android:layout_weight="1"
+            android:tag="csp_zone_peach">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                         <TextView android:id="@+id/uniqueCallersValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textAppearance="@style/TextAppearance.CallSecurePro.Number" android:textSize="18sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_unique" android:textAppearance="@style/TextAppearance.CallSecurePro.Caption" />
@@ -213,7 +221,8 @@
                 style="@style/Widget.CallSecurePro.Card.Mint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="8dp"
+            android:tag="csp_zone_mint">
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_7_day_trend" android:textAppearance="@style/TextAppearance.CallSecurePro.SectionTitle" />
@@ -226,7 +235,8 @@
                 style="@style/Widget.CallSecurePro.Card.Lavender"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="8dp"
+            android:tag="csp_zone_lavender">
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_patterns" android:textAppearance="@style/TextAppearance.CallSecurePro.SectionTitle" />
@@ -249,7 +259,8 @@
                 style="@style/Widget.CallSecurePro.Card.Peach"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="8dp"
+            android:tag="csp_zone_peach">
 
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call_analytics_top_contacts" android:textAppearance="@style/TextAppearance.CallSecurePro.SectionTitle" />

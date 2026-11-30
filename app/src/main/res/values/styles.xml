@@ -89,6 +89,9 @@
 
     <!-- Buttons -->
     <style name="Widget.CallSecurePro.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
         <item name="android:minHeight">@dimen/csp_button_height</item>
         <item name="cornerRadius">@dimen/csp_radius_medium</item>
         <item name="backgroundTint">@color/csp_primary</item>
@@ -99,6 +102,9 @@
     </style>
 
     <style name="Widget.CallSecurePro.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
         <item name="android:minHeight">@dimen/csp_button_height</item>
         <item name="cornerRadius">@dimen/csp_radius_medium</item>
         <item name="strokeColor">@color/csp_outline</item>
@@ -110,6 +116,9 @@
     </style>
 
     <style name="Widget.CallSecurePro.Button.Danger" parent="Widget.Material3.Button">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
         <item name="android:minHeight">@dimen/csp_button_height</item>
         <item name="cornerRadius">@dimen/csp_radius_medium</item>
         <item name="backgroundTint">@color/csp_spam_container</item>

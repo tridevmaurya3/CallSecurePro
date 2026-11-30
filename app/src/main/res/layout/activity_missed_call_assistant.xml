@@ -17,7 +17,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+            android:tag="csp_page_header"
+            android:background="@drawable/bg_premium_page_header"
+            android:padding="@dimen/csp_space_8">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/backButton"
@@ -67,7 +70,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="3dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:tag="csp_zone_header">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -97,7 +101,8 @@
             android:layout_height="match_parent"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:tag="csp_zone_peach">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -126,7 +131,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="3dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:tag="csp_zone_lavender">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -174,7 +180,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:visibility="gone"
-        tools:visibility="gone">
+        tools:visibility="gone"
+            android:tag="csp_zone_peach">
 
         <LinearLayout
             android:layout_width="match_parent"

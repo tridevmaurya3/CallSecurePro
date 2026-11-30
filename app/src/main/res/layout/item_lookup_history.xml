@@ -5,7 +5,7 @@
     style="@style/Widget.CallSecurePro.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/csp_space_8"
+    android:layout_marginBottom="@dimen/csp_space_4"
     android:clickable="true"
     android:focusable="true">
 

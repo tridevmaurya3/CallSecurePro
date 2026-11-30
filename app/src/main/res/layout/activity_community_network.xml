@@ -23,7 +23,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:tag="csp_page_header"
+            android:background="@drawable/bg_premium_page_header"
+            android:padding="@dimen/csp_space_8">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
@@ -64,7 +67,8 @@
             style="@style/Widget.CallSecurePro.Card.Header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="12dp"
+            android:tag="csp_zone_header">
 
             <LinearLayout
                 android:layout_width="match_parent"

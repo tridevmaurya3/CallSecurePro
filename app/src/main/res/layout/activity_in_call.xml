@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/incallRoot"
+    android:tag="csp_call_surface"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_fluent_page"
@@ -46,7 +47,8 @@
             style="@style/Widget.CallSecurePro.Card.Header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_16">
+            android:layout_marginTop="@dimen/csp_space_16"
+            android:tag="csp_zone_header">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -144,7 +146,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/csp_space_10"
             android:visibility="gone"
-            tools:visibility="visible">
+            tools:visibility="visible"
+            android:tag="csp_zone_lavender">
 
             <LinearLayout
                 android:layout_width="match_parent"

@@ -24,7 +24,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:tag="csp_page_header"
+            android:background="@drawable/bg_premium_page_header"
+            android:padding="@dimen/csp_space_8">
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/backButton"
@@ -62,7 +65,8 @@
             style="@style/Widget.CallSecurePro.Card.Header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_20">
+            android:layout_marginTop="@dimen/csp_space_20"
+            android:tag="csp_zone_header">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -193,7 +197,8 @@
             style="@style/Widget.CallSecurePro.Card.Mint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_12">
+            android:layout_marginTop="@dimen/csp_space_12"
+            android:tag="csp_zone_mint">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -260,7 +265,8 @@
             style="@style/Widget.CallSecurePro.Card.Lavender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_12">
+            android:layout_marginTop="@dimen/csp_space_12"
+            android:tag="csp_zone_lavender">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -327,7 +333,8 @@
             style="@style/Widget.CallSecurePro.Card.Peach"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_12">
+            android:layout_marginTop="@dimen/csp_space_12"
+            android:tag="csp_zone_peach">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -401,7 +408,8 @@
             style="@style/Widget.CallSecurePro.Card.Header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_10">
+            android:layout_marginTop="@dimen/csp_space_10"
+            android:tag="csp_zone_header">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -444,7 +452,8 @@
             style="@style/Widget.CallSecurePro.Card.Peach"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_section_gap">
+            android:layout_marginTop="@dimen/csp_section_gap"
+            android:tag="csp_zone_peach">
 
             <TextView
                 android:layout_width="match_parent"

@@ -23,7 +23,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:tag="csp_page_header"
+            android:background="@drawable/bg_premium_page_header"
+            android:padding="@dimen/csp_space_8">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
@@ -109,7 +112,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/csp_space_12"
             android:visibility="gone"
-            tools:visibility="visible">
+            tools:visibility="visible"
+            android:tag="csp_zone_header">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -176,7 +180,8 @@
             style="@style/Widget.CallSecurePro.Card.Mint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_12">
+            android:layout_marginTop="@dimen/csp_space_12"
+            android:tag="csp_zone_mint">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -219,7 +224,8 @@
             style="@style/Widget.CallSecurePro.Card.Peach"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/csp_space_12">
+            android:layout_marginTop="@dimen/csp_space_12"
+            android:tag="csp_zone_peach">
 
             <TextView
                 android:layout_width="match_parent"

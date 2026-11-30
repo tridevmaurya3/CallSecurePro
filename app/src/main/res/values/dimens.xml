@@ -14,17 +14,17 @@
     <dimen name="csp_space_32">32dp</dimen>
 
     <!-- Page structure -->
-    <dimen name="csp_page_horizontal">18dp</dimen>
-    <dimen name="csp_page_top">16dp</dimen>
+    <dimen name="csp_page_horizontal">12dp</dimen>
+    <dimen name="csp_page_top">8dp</dimen>
     <dimen name="csp_page_bottom">28dp</dimen>
-    <dimen name="csp_section_gap">20dp</dimen>
-    <dimen name="csp_card_padding">16dp</dimen>
-    <dimen name="csp_card_padding_compact">12dp</dimen>
+    <dimen name="csp_section_gap">12dp</dimen>
+    <dimen name="csp_card_padding">12dp</dimen>
+    <dimen name="csp_card_padding_compact">10dp</dimen>
 
     <!-- Fluent corner radii -->
     <dimen name="csp_radius_small">10dp</dimen>
-    <dimen name="csp_radius_medium">14dp</dimen>
-    <dimen name="csp_radius_card">18dp</dimen>
+    <dimen name="csp_radius_medium">12dp</dimen>
+    <dimen name="csp_radius_card">14dp</dimen>
     <dimen name="csp_radius_large">24dp</dimen>
     <dimen name="csp_radius_pill">999dp</dimen>
 
@@ -46,9 +46,9 @@
     <dimen name="csp_chip_height">32dp</dimen>
 
     <!-- Universal bottom navigation: compact-phone defaults -->
-    <dimen name="csp_bottom_navigation_content_height">70dp</dimen>
+    <dimen name="csp_bottom_navigation_content_height">64dp</dimen>
     <dimen name="csp_bottom_navigation_icon">23dp</dimen>
-    <dimen name="csp_bottom_navigation_text">10sp</dimen>
+    <dimen name="csp_bottom_navigation_text">11sp</dimen>
     <dimen name="csp_bottom_navigation_margin">0dp</dimen>
     <dimen name="csp_bottom_navigation_max_width">720dp</dimen>
     <dimen name="csp_bottom_navigation_item_padding_top">6dp</dimen>
@@ -56,11 +56,11 @@
 
     <!-- Typography sizes -->
     <dimen name="csp_text_display">30sp</dimen>
-    <dimen name="csp_text_page_title">24sp</dimen>
+    <dimen name="csp_text_page_title">22sp</dimen>
     <dimen name="csp_text_section_title">18sp</dimen>
     <dimen name="csp_text_card_title">16sp</dimen>
     <dimen name="csp_text_body">14sp</dimen>
     <dimen name="csp_text_label">13sp</dimen>
     <dimen name="csp_text_caption">12sp</dimen>
-    <dimen name="csp_text_number">22sp</dimen>
+    <dimen name="csp_text_number">24sp</dimen>
 </resources>

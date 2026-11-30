@@ -50,7 +50,8 @@ public final class AppVisualThemeManager {
     }
 
     public static void applyWindowChrome(@NonNull Activity activity) {
-        boolean dark = isDarkBackground(activity);
+        boolean dark = isDarkBackground(activity)
+                || activity.findViewById(R.id.incallRoot) != null;
         activity.getWindow().setStatusBarColor(
                 dark ? Color.rgb(10, 15, 23) : Color.TRANSPARENT
         );
@@ -67,9 +68,17 @@ public final class AppVisualThemeManager {
     }
 
     public static void applyRoot(@NonNull Context context, @NonNull View root) {
-        root.setBackground(createBackground(context));
-        SurfacePalette palette = paletteFor(context);
-        styleTree(context, root, palette);
+        boolean inCall = "csp_call_surface".equals(root.getTag());
+        SurfacePalette palette = inCall ? new SurfacePalette(
+                Color.rgb(32, 61, 88), Color.rgb(39, 72, 100), Color.rgb(73, 108, 137),
+                Color.WHITE, Color.rgb(213, 229, 246)) : paletteFor(context);
+        if (inCall) {
+            root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Color.rgb(19, 43, 67), Color.rgb(9, 67, 109)}));
+        } else {
+            root.setBackground(createBackground(context));
+        }
+        styleTree(context, root, palette, false, inCall);
     }
 
     public static void applyMainNavigation(
@@ -213,7 +222,7 @@ public final class AppVisualThemeManager {
                 return Color.rgb(55, 60, 68);
             case OCEAN_BLUE:
             default:
-                return Color.rgb(26, 115, 232);
+                return ContextCompat.getColor(context, R.color.csp_primary);
         }
     }
 
@@ -227,15 +236,39 @@ public final class AppVisualThemeManager {
     private static void styleTree(
             @NonNull Context context,
             @NonNull View view,
-            @NonNull SurfacePalette palette
+            @NonNull SurfacePalette palette,
+            boolean parentHeader,
+            boolean inCall
     ) {
         int accent = accentColor(context);
         int defaultPrimary = ContextCompat.getColor(context, R.color.csp_primary);
 
+        Object tag = view.getTag();
+        boolean ownHeader = "csp_page_header".equals(tag);
+        boolean header = parentHeader || ownHeader;
+        int headerColor = accent;
+        // Keep white labels readable even with lighter custom accents.
+        while (Color.luminance(headerColor) > 0.18f) {
+            headerColor = Color.rgb((int)(Color.red(headerColor) * 0.88f),
+                    (int)(Color.green(headerColor) * 0.88f),
+                    (int)(Color.blue(headerColor) * 0.88f));
+        }
         if (view instanceof MaterialCardView) {
             MaterialCardView card = (MaterialCardView) view;
-            card.setCardBackgroundColor(palette.surface);
-            card.setStrokeColor(palette.outline);
+            int zone = palette.surface;
+            if (!inCall && !isDarkBackground(context)) {
+                if ("csp_zone_header".equals(tag)) zone = ContextCompat.getColor(context, R.color.csp_section_header);
+                else if ("csp_zone_mint".equals(tag)) zone = ContextCompat.getColor(context, R.color.csp_section_mint);
+                else if ("csp_zone_lavender".equals(tag)) zone = ContextCompat.getColor(context, R.color.csp_section_lavender);
+                else if ("csp_zone_peach".equals(tag)) zone = ContextCompat.getColor(context, R.color.csp_section_peach);
+            }
+            card.setCardBackgroundColor(ownHeader ? headerColor : zone);
+            card.setStrokeColor(ownHeader ? headerColor : palette.outline);
+        } else if (ownHeader) {
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(headerColor);
+            background.setCornerRadius(dp(context, 12));
+            view.setBackground(background);
         }
 
         if (view instanceof TextInputLayout) {
@@ -254,7 +287,12 @@ public final class AppVisualThemeManager {
                 && !(view instanceof MaterialButton)) {
             TextView textView = (TextView) view;
             int current = textView.getCurrentTextColor();
-            if (!isSemanticColor(context, current)) {
+            if (header) {
+                textView.setTextColor(Color.WHITE);
+            } else if (inCall) {
+                textView.setTextColor(isPrimaryTextColor(context, current) || current == Color.WHITE
+                        ? Color.WHITE : palette.secondaryText);
+            } else if (!isSemanticColor(context, current)) {
                 textView.setTextColor(
                         isPrimaryTextColor(context, current)
                                 ? palette.primaryText
@@ -273,7 +311,12 @@ public final class AppVisualThemeManager {
             MaterialButton button = (MaterialButton) view;
             ColorStateList tint = button.getBackgroundTintList();
             boolean primaryFill = tint != null && tint.getDefaultColor() == defaultPrimary;
-            if (primaryFill) {
+            if (header) {
+                button.setBackgroundTintList(ColorStateList.valueOf(withAlpha(Color.WHITE, 35)));
+                button.setStrokeColor(ColorStateList.valueOf(withAlpha(Color.WHITE, 100)));
+                button.setTextColor(Color.WHITE);
+                if (button.getIcon() != null) button.setIconTint(ColorStateList.valueOf(Color.WHITE));
+            } else if (primaryFill) {
                 button.setBackgroundTintList(ColorStateList.valueOf(accent));
                 button.setTextColor(contrastOn(accent));
                 if (button.getIcon() != null) {
@@ -290,7 +333,15 @@ public final class AppVisualThemeManager {
         if (view instanceof ImageView) {
             ImageView imageView = (ImageView) view;
             ColorStateList tint = imageView.getImageTintList();
-            if (tint != null && tint.getDefaultColor() == defaultPrimary) {
+            if (header && tint != null) {
+                imageView.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+                if (view.getId() == R.id.backButton) {
+                    GradientDrawable back = new GradientDrawable();
+                    back.setColor(withAlpha(Color.WHITE, 35));
+                    back.setCornerRadius(dp(context, 24));
+                    view.setBackground(back);
+                }
+            } else if (tint != null && tint.getDefaultColor() == defaultPrimary) {
                 imageView.setImageTintList(ColorStateList.valueOf(accent));
             }
         }
@@ -298,7 +349,7 @@ public final class AppVisualThemeManager {
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int index = 0; index < group.getChildCount(); index++) {
-                styleTree(context, group.getChildAt(index), palette);
+                styleTree(context, group.getChildAt(index), palette, header, inCall);
             }
         }
     }

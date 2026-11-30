@@ -4,14 +4,14 @@
     style="@style/Widget.CallSecurePro.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/csp_space_8"
+    android:layout_marginBottom="@dimen/csp_space_4"
     android:clickable="true"
     android:focusable="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="72dp"
+        android:minHeight="68dp"
         android:padding="@dimen/csp_card_padding_compact">
 
         <TextView
@@ -80,8 +80,8 @@
 
         <ImageButton
             android:id="@+id/messageAction"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/csp_touch_target"
+            android:layout_height="@dimen/csp_touch_target"
             android:background="@drawable/bg_icon_tile_blue"
             android:contentDescription="@string/contacts_message"
             android:padding="9dp"
@@ -92,8 +92,8 @@
 
         <ImageButton
             android:id="@+id/callAction"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/csp_touch_target"
+            android:layout_height="@dimen/csp_touch_target"
             android:layout_marginStart="@dimen/csp_space_6"
             android:background="@drawable/bg_contact_call"
             android:contentDescription="@string/contacts_call"
