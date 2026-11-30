@@ -43,6 +43,7 @@ public class ContactsFragment extends Fragment {
     private ContactsAdapter contactsAdapter;
     private ExecutorService contactLoader;
     private boolean loadingContacts;
+    private boolean hasFavorites;
 
     private final ActivityResultLauncher<String> contactsPermissionLauncher =
             registerForActivityResult(
@@ -119,6 +120,7 @@ public class ContactsFragment extends Fragment {
                 }
                 String query = editable == null ? "" : editable.toString();
                 int visibleCount = contactsAdapter.filter(query);
+                binding.favoritesSection.setVisibility(hasFavorites && query.trim().isEmpty() ? View.VISIBLE : View.GONE);
                 updateVisibleContactCount(visibleCount);
                 updateEmptyState(visibleCount, !query.trim().isEmpty());
             }
@@ -153,6 +155,9 @@ public class ContactsFragment extends Fragment {
 
     private void showPermissionState() {
         binding.permissionCard.setVisibility(View.VISIBLE);
+        binding.favoritesSection.setVisibility(View.GONE);
+        binding.favoritesRow.removeAllViews();
+        hasFavorites = false;
         binding.searchInputLayout.setVisibility(View.GONE);
         binding.listMetaRow.setVisibility(View.GONE);
         binding.contactsRecyclerView.setVisibility(View.GONE);
@@ -192,10 +197,12 @@ public class ContactsFragment extends Fragment {
                 loadingContacts = false;
                 binding.loadingIndicator.setVisibility(View.GONE);
 
+                renderFavorites(contacts);
                 int totalCount = contactsAdapter.setContacts(contacts);
                 CharSequence currentQuery = binding.searchInput.getText();
                 String query = currentQuery == null ? "" : currentQuery.toString();
                 int visibleCount = contactsAdapter.filter(query);
+                binding.favoritesSection.setVisibility(hasFavorites && query.trim().isEmpty() ? View.VISIBLE : View.GONE);
 
                 updateVisibleContactCount(visibleCount);
                 updateEmptyState(visibleCount, !query.trim().isEmpty());
@@ -281,13 +288,79 @@ public class ContactsFragment extends Fragment {
         }
 
         contacts.sort(
-                Comparator.comparing(ContactListItem::isFavorite).reversed()
-                        .thenComparing(
-                                ContactListItem::getDisplayName,
-                                String.CASE_INSENSITIVE_ORDER
-                        )
+                Comparator.comparing(ContactListItem::getDisplayName, String.CASE_INSENSITIVE_ORDER)
         );
         return contacts;
+    }
+
+    private int favoriteDp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void renderFavorites(List<ContactListItem> contacts) {
+        binding.favoritesRow.removeAllViews();
+        hasFavorites = false;
+        for (ContactListItem contact : contacts) {
+            if (!contact.isFavorite()) continue;
+            hasFavorites = true;
+            android.widget.LinearLayout tile = new android.widget.LinearLayout(requireContext());
+            tile.setOrientation(android.widget.LinearLayout.VERTICAL);
+            tile.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            tile.setPadding(favoriteDp(8), favoriteDp(8), favoriteDp(8), favoriteDp(8));
+            android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
+            boolean dark = com.tridev.callsecurepro.theme.AppVisualThemeManager.isDarkBackground(requireContext());
+            card.setColor(dark ? 0xFF24374B : 0xFFF7FAFF);
+            card.setCornerRadius(favoriteDp(14));
+            card.setStroke(favoriteDp(1), dark ? 0xFF45566A : 0xFFDCE6F1);
+            tile.setBackground(card);
+            android.widget.FrameLayout avatar = new android.widget.FrameLayout(requireContext());
+            android.widget.TextView initial = new android.widget.TextView(requireContext());
+            initial.setGravity(android.view.Gravity.CENTER);
+            initial.setText(contact.getInitial());
+            initial.setTextSize(18);
+            initial.setTextColor(0xFF0F6CBD);
+            initial.setBackgroundResource(R.drawable.bg_contact_avatar);
+            avatar.addView(initial, new android.widget.FrameLayout.LayoutParams(-1,-1));
+            android.widget.ImageView photo = new android.widget.ImageView(requireContext());
+            photo.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            photo.setBackgroundResource(R.drawable.bg_contact_avatar);
+            photo.setClipToOutline(true);
+            avatar.addView(photo,new android.widget.FrameLayout.LayoutParams(-1,-1));
+            // Load actual contact thumbnail off the UI thread.
+            if (contactLoader != null && !contactLoader.isShutdown()) {
+                android.content.Context context = requireContext().getApplicationContext();
+                contactLoader.execute(() -> {
+                    android.graphics.Bitmap bitmap = null;
+                    android.net.Uri uri = android.content.ContentUris.withAppendedId(
+                            ContactsContract.Contacts.CONTENT_URI, contact.getContactId());
+                    try (java.io.InputStream stream = ContactsContract.Contacts.openContactPhotoInputStream(
+                            context.getContentResolver(), uri)) {
+                        if (stream != null) bitmap = android.graphics.BitmapFactory.decodeStream(stream);
+                    } catch (Exception ignored) {}
+                    android.graphics.Bitmap image = bitmap;
+                    if (image != null) photo.post(() -> { photo.setImageBitmap(image); initial.setVisibility(View.INVISIBLE); });
+                });
+            }
+            tile.addView(avatar,new android.widget.LinearLayout.LayoutParams(favoriteDp(46),favoriteDp(46)));
+            android.widget.TextView name = new android.widget.TextView(requireContext());
+            name.setText(contact.getDisplayName());
+            name.setTextColor(dark ? 0xFFFFFFFF : 0xFF172033);
+            name.setTextSize(13);
+            name.setTypeface(null, android.graphics.Typeface.BOLD);
+            name.setMaxLines(1); name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            name.setGravity(android.view.Gravity.CENTER);
+            tile.addView(name,new android.widget.LinearLayout.LayoutParams(-1,-2));
+            android.widget.TextView number = new android.widget.TextView(requireContext());
+            number.setText(contact.getPhoneNumber()); number.setTextSize(11);
+            number.setGravity(android.view.Gravity.CENTER);
+            number.setTextColor(dark ? 0xFFDCEEFF : 0xFF536174);
+            number.setMaxLines(2);
+            tile.addView(number,new android.widget.LinearLayout.LayoutParams(-1,-2));
+            android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(favoriteDp(126),-2);
+            params.setMarginEnd(favoriteDp(8));
+            binding.favoritesRow.addView(tile,params);
+            tile.setOnClickListener(v -> openContactProfile(contact));
+        }
     }
 
     private void updateVisibleContactCount(int count) {

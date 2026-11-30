@@ -253,10 +253,7 @@ public class MainActivity extends AppCompatActivity {
         );
 
         int accent = AppVisualThemeManager.accentColor(this);
-        binding.globalDialButton.setBackgroundTintList(ColorStateList.valueOf(accent));
-        binding.globalDialButton.setImageTintList(ColorStateList.valueOf(
-                AppVisualThemeManager.contrastOn(accent)
-        ));
+        com.tridev.callsecurepro.theme.GlobalDialButtonManager.styleGlassButton(this, binding.globalDialButton);
 
         Fragment current = getSupportFragmentManager()
                 .findFragmentById(R.id.mainFragmentContainer);

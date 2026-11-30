@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/contactProfileRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_fluent_page"
-    android:fillViewport="true"
-    android:overScrollMode="never"
+    android:orientation="vertical"
     tools:context=".ui.contacts.ContactProfileActivity">
 
     <LinearLayout
@@ -17,7 +16,7 @@
         android:paddingStart="@dimen/csp_page_horizontal"
         android:paddingTop="@dimen/csp_page_top"
         android:paddingEnd="@dimen/csp_page_horizontal"
-        android:paddingBottom="@dimen/csp_page_bottom">
+        android:paddingBottom="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,14 +41,62 @@
                 app:iconPadding="0dp" />
 
             <TextView
+                android:id="@+id/profileHeaderTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/csp_space_12"
                 android:layout_weight="1"
                 android:text="@string/contacts_profile_title"
-                android:textAppearance="@style/TextAppearance.CallSecurePro.PageTitle" />
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textAppearance="@style/TextAppearance.CallSecurePro.SectionTitle" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileHeaderFavorite"
+                style="@style/Widget.CallSecurePro.Button.Secondary"
+                android:layout_width="40dp"
+                android:layout_height="48dp"
+                android:padding="0dp"
+                android:minWidth="0dp"
+                android:text=""
+                android:contentDescription="@string/contacts_profile_add_favorite"
+                app:icon="@drawable/ic_contact_favorite"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileEditButton"
+                style="@style/Widget.CallSecurePro.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="Edit"
+                android:textSize="12sp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileMoreButton"
+                style="@style/Widget.CallSecurePro.Button.Secondary"
+                android:layout_width="40dp"
+                android:layout_height="48dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text=""
+                android:contentDescription="More contact options"
+                app:icon="@drawable/ic_more_vertical"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp" />
+        </LinearLayout>
         </LinearLayout>
 
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:clipToPadding="false">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/csp_page_horizontal"
+            android:paddingEnd="@dimen/csp_page_horizontal"
+            android:paddingBottom="88dp">
         <ProgressBar
             android:id="@+id/loadingIndicator"
             android:layout_width="wrap_content"
@@ -88,16 +135,28 @@
                     android:orientation="vertical"
                     android:padding="@dimen/csp_card_padding">
 
+                    <FrameLayout
+                        android:layout_width="80dp"
+                        android:layout_height="80dp">
                     <TextView
                         android:id="@+id/contactInitial"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
                         android:background="@drawable/bg_contact_avatar"
                         android:gravity="center"
                         android:textColor="@color/csp_tertiary"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         tools:text="R" />
+                    <ImageView
+                        android:id="@+id/profilePhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_contact_avatar"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        android:contentDescription="@null" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/contactName"
@@ -158,12 +217,20 @@
                     android:layout_height="1dp" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/lookupButton"
+                    android:id="@+id/profileVideoButton"
                     style="@style/Widget.CallSecurePro.Button.Secondary"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/contacts_profile_lookup" />
+                    android:text="Video" />
+                <Space android:layout_width="4dp" android:layout_height="1dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profileEmailButton"
+                    style="@style/Widget.CallSecurePro.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Email" />
             </LinearLayout>
 
             <TextView
@@ -179,6 +246,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/csp_space_8"
                 android:orientation="vertical" />
+            <LinearLayout
+                android:id="@+id/profileSections"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
         </LinearLayout>
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

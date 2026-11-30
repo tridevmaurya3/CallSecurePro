@@ -77,11 +77,19 @@ public final class GlobalDialButtonManager {
             ViewCompat.requestApplyInsets(button);
         }
 
-        int accent = AppVisualThemeManager.accentColor(activity);
-        button.setBackgroundTintList(ColorStateList.valueOf(accent));
-        button.setImageTintList(ColorStateList.valueOf(AppVisualThemeManager.contrastOn(accent)));
-        button.setRippleColor(Color.argb(40, 255, 255, 255));
+        styleGlassButton(activity, button);
         button.bringToFront();
+    }
+
+    public static void styleGlassButton(@NonNull Activity activity,@NonNull FloatingActionButton button) {
+        int accent=AppVisualThemeManager.accentColor(activity);
+        boolean dark=AppVisualThemeManager.isDarkBackground(activity);
+        button.setShapeAppearanceModel(button.getShapeAppearanceModel().toBuilder()
+                .setAllCornerSizes(new com.google.android.material.shape.RelativeCornerSize(0.5f)).build());
+        button.setBackgroundTintList(ColorStateList.valueOf(dark?0xFF243B57:0xFFF1F7FF));
+        button.setImageTintList(ColorStateList.valueOf(dark?0xFF9BCFFF:accent));
+        button.setRippleColor(ColorStateList.valueOf(Color.argb(40,Color.red(accent),Color.green(accent),Color.blue(accent))));
+        button.setCompatElevation(dp(activity,3));
     }
 
     private static float dp(@NonNull Activity activity, float value) {

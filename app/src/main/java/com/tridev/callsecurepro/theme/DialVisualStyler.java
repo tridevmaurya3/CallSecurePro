@@ -46,27 +46,18 @@ public final class DialVisualStyler {
         }
         if (numberInput != null) {
             numberInput.setTextColor(colors.numberText);
-            numberInput.setHintTextColor(colors.secondaryText);
+            numberInput.setHintTextColor(themeHint(dialerTheme, colors));
         }
 
         TextView title = root.findViewById(R.id.dialHeaderTitle);
         if (title != null) title.setTextColor(colors.numberText);
-        View contact = root.findViewById(R.id.dialContactMatch);
-        if (contact != null) {
-            GradientDrawable card = new GradientDrawable();
-            card.setColor(colors.utilityBackground);
-            card.setCornerRadius(dp(context, 16));
-            contact.setBackground(card);
-            TextView name = root.findViewById(R.id.dialMatchName);
-            TextView number = root.findViewById(R.id.dialMatchNumber);
-            TextView initial = root.findViewById(R.id.dialMatchInitial);
-            name.setTextColor(colors.numberText);
-            number.setTextColor(colors.secondaryText);
-            initial.setTextColor(colors.numberText);
-            GradientDrawable avatar = new GradientDrawable();
-            avatar.setShape(GradientDrawable.OVAL);
-            avatar.setColor(colors.keyBackground);
-            initial.setBackground(avatar);
+        TextView label = root.findViewById(R.id.dialResultsLabel);
+        if (label != null) label.setTextColor(colors.numberText);
+        MaterialButton sim = root.findViewById(R.id.dialSimButton);
+        if (sim != null) {
+            sim.setTextColor(colors.numberText);
+            sim.setStrokeColor(ColorStateList.valueOf(colors.outline));
+            sim.setBackgroundTintList(ColorStateList.valueOf(colors.utilityBackground));
         }
 
         List<Integer> keyIds = Arrays.asList(
@@ -235,8 +226,8 @@ public final class DialVisualStyler {
     ) {
         ViewGroup.LayoutParams params = key.getLayoutParams();
         if (params != null) {
-            params.width = Math.round(dp(context, 68));
-            params.height = Math.round(dp(context, 68));
+            // Keep weighted full-width layout; only size the key height.
+            params.height = Math.round(dp(context, context.getResources().getConfiguration().screenHeightDp < 500 ? 48 : 68));
             key.setLayoutParams(params);
         }
 
@@ -260,12 +251,14 @@ public final class DialVisualStyler {
                         new int[]{Color.WHITE, Color.rgb(236, 243, 252), Color.rgb(221, 233, 247)})
                 : new GradientDrawable();
         if (!glass) face.setColor(colors.keyBackground);
-        face.setShape(GradientDrawable.OVAL);
+        face.setShape(GradientDrawable.RECTANGLE);
+        face.setCornerRadius(dp(context, 34));
         if (theme != ThemePreferences.DialerTheme.MINIMAL) {
             face.setStroke(Math.max(1, Math.round(dp(context, 1))), colors.outline);
         }
         GradientDrawable mask = new GradientDrawable();
-        mask.setShape(GradientDrawable.OVAL);
+        mask.setShape(GradientDrawable.RECTANGLE);
+        mask.setCornerRadius(dp(context, 34));
         mask.setColor(Color.WHITE);
         key.setBackgroundTintList(null);
         key.setBackground(new RippleDrawable(ColorStateList.valueOf(Color.argb(40,
@@ -362,6 +355,10 @@ public final class DialVisualStyler {
                         Color.rgb(229, 232, 237)
                 );
         }
+    }
+
+    private static int themeHint(ThemePreferences.DialerTheme theme, DialColors colors) {
+        return theme == ThemePreferences.DialerTheme.LIGHT || theme == ThemePreferences.DialerTheme.BLUE ? 0xFF9BAABD : colors.secondaryText;
     }
 
     private static float dp(@NonNull Context context, float value) {

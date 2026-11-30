@@ -8,6 +8,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.ImageButton;
+import android.view.Gravity;
+import android.graphics.Typeface;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.ContactsContract;
@@ -57,6 +68,9 @@ public class DialFragment extends Fragment {
     private SimCallingManager.SimOption selectedSimOption;
     @Nullable
     private ContactMatch currentContactMatch;
+    private List<ContactMatch> contactIndex; // worker-thread only, refreshed on resume
+    private volatile boolean refreshContactIndex = true;
+    private MatchAdapter matchAdapter;
 
     private boolean formattingNumber;
     private boolean simTelephonyAvailable;
@@ -116,9 +130,10 @@ public class DialFragment extends Fragment {
         setupNumberInput();
         setupKeypad();
         setupActions();
-        binding.dialContactMatch.setOnClickListener(view -> {
-            if (currentContactMatch != null && currentContactMatch.contactUri != null) openOrAddContact();
-        });
+        matchAdapter = new MatchAdapter();
+        binding.dialResults.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.dialResults.setAdapter(matchAdapter);
+        binding.dialSimButton.setOnClickListener(v -> showSimSelectionDialog());
         refreshContactPermissionState();
         applyInitialNumberFromArguments();
         refreshSimOptions();
@@ -128,6 +143,7 @@ public class DialFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (binding != null) {
+            refreshContactIndex = true;
             refreshContactPermissionState();
             lookupContactMatch(getDialableNumber());
             refreshSimOptions();
@@ -559,6 +575,8 @@ public class DialFragment extends Fragment {
                 Manifest.permission.READ_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED;
         if (!contactsAllowed) {
+            lookupGeneration.incrementAndGet();
+            refreshContactIndex = true;
             hideContactMatch();
         }
     }
@@ -566,120 +584,154 @@ public class DialFragment extends Fragment {
     private void lookupContactMatch(@NonNull String number) {
         int generation = lookupGeneration.incrementAndGet();
         hideContactMatch();
-        if (binding == null) {
-            return;
-        }
-
-        if (ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.READ_CONTACTS
-        ) != PackageManager.PERMISSION_GRANTED) {
-            return;
-        }
-
-        String normalized = PhoneNumberUtils.normalizeNumber(number);
-        if (normalized == null
-                || normalized.length() < 3
-                || contactLookupExecutor == null
-                || contactLookupExecutor.isShutdown()) {
-            return;
-        }
-
-        Context lookupContext = requireContext().getApplicationContext();
+        if (binding == null || contactLookupExecutor == null || contactLookupExecutor.isShutdown()
+                || ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CONTACTS)
+                != PackageManager.PERMISSION_GRANTED) return;
+        String query = T9Matcher.digits(number);
+        if (query.isEmpty() || number.contains("*") || number.contains("#")) return;
+        Context context = requireContext().getApplicationContext();
         contactLookupExecutor.execute(() -> {
             if (generation != lookupGeneration.get()) return;
-            ContactMatch match = queryContactMatch(lookupContext, number);
-
-            android.app.Activity activity = getActivity();
-            if (activity == null || generation != lookupGeneration.get()) {
-                return;
+            if (contactIndex == null || refreshContactIndex) {
+                refreshContactIndex = false;
+                contactIndex = loadContactIndex(context);
             }
-
+            List<ContactMatch> results = new ArrayList<>();
+            ContactMatch exact = null;
+            for (ContactMatch contact : contactIndex) {
+                if (generation != lookupGeneration.get()) return;
+                if (T9Matcher.numberMatch(contact.number, query) != null
+                        || T9Matcher.nameMatch(contact.name, query) != null) {
+                    results.add(contact);
+                    if (exact == null && query.length() >= 7
+                            && PhoneNumberUtils.compare(contact.number, number)) exact = contact;
+                }
+            }
+            ContactMatch exactMatch = exact;
+            if (exactMatch != null) {
+                results.remove(exactMatch);
+                results.add(0, exactMatch);
+            }
+            android.app.Activity activity = getActivity();
+            if (activity == null || generation != lookupGeneration.get()) return;
             activity.runOnUiThread(() -> {
-                if (binding == null || generation != lookupGeneration.get()) {
-                    return;
-                }
-                if (match == null) {
-                    hideContactMatch();
-                } else {
-                    showContactMatch(match);
-                }
+                if (binding == null || generation != lookupGeneration.get()) return;
+                currentContactMatch = exactMatch;
+                matchAdapter.replace(results, query);
+                binding.dialResultsLabel.setText("Matching contacts (" + results.size() + ")  •  Number + T9");
+                binding.dialResultsLabel.setVisibility(results.isEmpty() ? View.GONE : View.VISIBLE);
             });
         });
     }
 
-    @Nullable
-    private ContactMatch queryContactMatch(@NonNull Context context, @NonNull String number) {
-        Uri lookupUri = Uri.withAppendedPath(
-                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-                Uri.encode(number)
-        );
-
-        String[] projection = new String[]{
-                ContactsContract.PhoneLookup._ID,
-                ContactsContract.PhoneLookup.LOOKUP_KEY,
-                ContactsContract.PhoneLookup.DISPLAY_NAME,
-                ContactsContract.PhoneLookup.NUMBER
+    private List<ContactMatch> loadContactIndex(Context context) {
+        List<ContactMatch> result = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        String[] projection = {
+                ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
+                ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY,
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.NUMBER
         };
-
         try (Cursor cursor = context.getContentResolver().query(
-                lookupUri,
-                projection,
-                null,
-                null,
-                null
-        )) {
-            if (cursor == null || !cursor.moveToFirst()) {
-                return null;
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI, projection, null, null,
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC")) {
+            while (cursor != null && cursor.moveToNext()) {
+                long id = cursor.getLong(0);
+                String key = cursor.getString(1), name = cursor.getString(2), number = cursor.getString(3);
+                if (number == null || number.trim().isEmpty()) continue;
+                if (name == null || name.trim().isEmpty()) name = number;
+                if (!seen.add(id + ":" + T9Matcher.digits(number))) continue;
+                Uri uri = key == null ? null : ContactsContract.Contacts.getLookupUri(id, key);
+                result.add(new ContactMatch(name, number, uri));
             }
-
-            int idIndex = cursor.getColumnIndex(ContactsContract.PhoneLookup._ID);
-            int lookupKeyIndex = cursor.getColumnIndex(ContactsContract.PhoneLookup.LOOKUP_KEY);
-            int nameIndex = cursor.getColumnIndex(ContactsContract.PhoneLookup.DISPLAY_NAME);
-            int numberIndex = cursor.getColumnIndex(ContactsContract.PhoneLookup.NUMBER);
-
-            String name = nameIndex >= 0 ? cursor.getString(nameIndex) : null;
-            String matchedNumber = numberIndex >= 0 ? cursor.getString(numberIndex) : number;
-            if (name == null || name.trim().isEmpty()) {
-                return null;
-            }
-
-            Uri contactUri = null;
-            if (idIndex >= 0 && lookupKeyIndex >= 0) {
-                long contactId = cursor.getLong(idIndex);
-                String lookupKey = cursor.getString(lookupKeyIndex);
-                if (lookupKey != null && !lookupKey.trim().isEmpty()) {
-                    contactUri = ContactsContract.Contacts.getLookupUri(contactId, lookupKey);
-                }
-            }
-
-            return new ContactMatch(
-                    name.trim(),
-                    matchedNumber == null ? number : matchedNumber.trim(),
-                    contactUri
-            );
         } catch (SecurityException ignored) {
-            return null;
+            result.clear();
         }
-    }
-
-    private void showContactMatch(@NonNull ContactMatch match) {
-        currentContactMatch = match;
-        if (binding == null) return;
-        binding.dialMatchName.setText(match.name);
-        binding.dialMatchNumber.setText(match.number);
-        binding.dialMatchInitial.setText(match.name.substring(0, match.name.offsetByCodePoints(0, 1))
-                .toUpperCase(Locale.getDefault()));
-        binding.dialContactMatch.setVisibility(View.VISIBLE);
+        return result;
     }
 
     private void hideContactMatch() {
         currentContactMatch = null;
         if (binding != null) {
-            binding.dialContactMatch.setVisibility(View.GONE);
-            binding.dialMatchName.setText("");
-            binding.dialMatchNumber.setText("");
-            binding.dialMatchInitial.setText("");
+            binding.dialResultsLabel.setVisibility(View.GONE);
+            if (matchAdapter != null) matchAdapter.replace(new ArrayList<>(), "");
+        }
+    }
+
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private CharSequence highlight(String text, int[] range, int color) {
+        SpannableString value = new SpannableString(text);
+        if (range != null) {
+            value.setSpan(new ForegroundColorSpan(color), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            value.setSpan(new StyleSpan(Typeface.BOLD), range[0], range[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return value;
+    }
+
+    private final class MatchAdapter extends RecyclerView.Adapter<MatchHolder> {
+        private List<ContactMatch> items = new ArrayList<>();
+        private String query = "";
+        void replace(List<ContactMatch> next, String digits) {
+            items = next;
+            query = digits;
+            notifyDataSetChanged();
+        }
+        @Override public int getItemCount() { return items.size(); }
+        @NonNull @Override public MatchHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            Context c = parent.getContext();
+            LinearLayout row = new LinearLayout(c);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(6), dp(6), dp(6), dp(6));
+            row.setMinimumHeight(dp(58));
+            row.setLayoutParams(new RecyclerView.LayoutParams(-1, -2));
+            TextView avatar = new TextView(c);
+            avatar.setGravity(Gravity.CENTER);
+            avatar.setTextSize(16);
+            avatar.setTextColor(ContextCompat.getColor(c, R.color.csp_primary));
+            avatar.setBackgroundResource(R.drawable.bg_contact_avatar);
+            row.addView(avatar, new LinearLayout.LayoutParams(dp(40), dp(40)));
+            LinearLayout labels = new LinearLayout(c);
+            labels.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            lp.setMarginStart(dp(10));
+            row.addView(labels, lp);
+            TextView name = new TextView(c), number = new TextView(c);
+            name.setTextSize(15); name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            number.setTextSize(13);
+            labels.addView(name); labels.addView(number);
+            ImageButton call = new ImageButton(c);
+            call.setImageResource(R.drawable.ic_contact_call);
+            call.setContentDescription(getString(R.string.dial_call));
+            call.setBackgroundResource(R.drawable.bg_icon_tile_blue);
+            call.setColorFilter(ContextCompat.getColor(c, R.color.csp_primary));
+            row.addView(call, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            return new MatchHolder(row, avatar, name, number, call);
+        }
+        @Override public void onBindViewHolder(@NonNull MatchHolder h, int position) {
+            ContactMatch item = items.get(position);
+            com.tridev.callsecurepro.theme.ThemePreferences.DialerTheme theme =
+                    com.tridev.callsecurepro.theme.ThemePreferences.getDialerTheme(requireContext());
+            boolean dark = theme.name().equals("DARK") || theme.name().equals("BLACK_GREEN") || theme.name().equals("GRADIENT");
+            h.name.setTextColor(dark ? 0xFFFFFFFF : 0xFF172033);
+            h.number.setTextColor(dark ? 0xFFDCEEFF : 0xFF536174);
+            int accent = dark ? 0xFFFFD66B : 0xFF0F6CBD;
+            h.avatar.setText(item.name.substring(0, item.name.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault()));
+            h.name.setText(highlight(item.name, T9Matcher.nameMatch(item.name, query), accent));
+            h.number.setText(highlight(item.number, T9Matcher.numberMatch(item.number, query), accent));
+            h.itemView.setOnClickListener(v -> setDialNumber(item.number));
+            h.call.setOnClickListener(v -> { setDialNumber(item.number); placeCall(); });
+        }
+    }
+
+    private static final class MatchHolder extends RecyclerView.ViewHolder {
+        final TextView avatar, name, number;
+        final ImageButton call;
+        MatchHolder(View row, TextView avatar, TextView name, TextView number, ImageButton call) {
+            super(row); this.avatar = avatar; this.name = name; this.number = number; this.call = call;
         }
     }
 
@@ -714,6 +766,7 @@ public class DialFragment extends Fragment {
         simOptions.clear();
         simOptions.addAll(result.getOptions());
         selectedSimOption = null;
+        if (binding != null) binding.dialSimButton.setText(getString(R.string.dial_sim_status_system) + "  ▾");
         lastNumberPreferenceCheck = "";
 
         if (simOptions.isEmpty()) {
@@ -732,6 +785,7 @@ public class DialFragment extends Fragment {
             boolean fromUser
     ) {
         selectedSimOption = option;
+        if (binding != null) binding.dialSimButton.setText(option.getLabel() + "  ▾");
         if (fromUser && simCallingManager != null) {
             simCallingManager.rememberGlobalSelection(option);
         }
@@ -754,7 +808,7 @@ public class DialFragment extends Fragment {
         SimCallingManager.SimOption resolved =
                 simCallingManager.resolveInitialSelection(number, simOptions);
         if (resolved != null) {
-            selectedSimOption = resolved;
+            selectSimOption(resolved, false);
         }
     }
 
@@ -832,6 +886,7 @@ public class DialFragment extends Fragment {
         simOptions.clear();
         selectedSimOption = null;
         currentContactMatch = null;
+        matchAdapter = null;
         simCallingManager = null;
         binding = null;
         super.onDestroyView();

@@ -25,6 +25,8 @@ public class CallsAdapter extends ListAdapter<CallHistoryItem, CallsAdapter.Call
         void onOpenDetails(@NonNull CallHistoryItem item);
 
         void onCallBack(@NonNull CallHistoryItem item);
+
+        default boolean onLongPress(@NonNull View anchor, @NonNull CallHistoryItem item) { return false; }
     }
 
     @NonNull
@@ -90,6 +92,9 @@ public class CallsAdapter extends ListAdapter<CallHistoryItem, CallsAdapter.Call
             }
 
             binding.callCard.setOnClickListener(view -> listener.onOpenDetails(item));
+            binding.callCard.setOnLongClickListener(view -> listener.onLongPress(view, item));
+            binding.callerName.setOnLongClickListener(view -> listener.onLongPress(view, item));
+            binding.callerNumber.setOnLongClickListener(view -> listener.onLongPress(view, item));
             binding.callBackButton.setVisibility(
                     isDialable(item.getNumber()) ? View.VISIBLE : View.INVISIBLE
             );

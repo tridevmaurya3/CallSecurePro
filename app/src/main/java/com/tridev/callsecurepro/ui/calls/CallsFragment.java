@@ -122,6 +122,11 @@ public class CallsFragment extends Fragment {
             public void onCallBack(@NonNull CallHistoryItem item) {
                 openCallbackDialer(item);
             }
+
+            @Override public boolean onLongPress(@NonNull View anchor, @NonNull CallHistoryItem item) {
+                showCallActions(anchor, item);
+                return true;
+            }
         });
 
         binding.callsRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -597,6 +602,87 @@ public class CallsFragment extends Fragment {
             default:
                 return true;
         }
+    }
+
+    private final ActivityResultLauncher<String> deleteCallPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                CallHistoryItem item = pendingDelete;
+                pendingDelete = null;
+                if (granted && item != null && isAdded()) deleteCallEntry(item);
+                else if (isAdded()) Toast.makeText(requireContext(), "Call log write access is required.", Toast.LENGTH_SHORT).show();
+            });
+    private CallHistoryItem pendingDelete;
+
+    private void showCallActions(View anchor, CallHistoryItem item) {
+        android.widget.PopupMenu popup = new android.widget.PopupMenu(requireContext(), anchor);
+        String number = item.getNumber();
+        boolean valid = number != null && number.matches(".*[0-9].*");
+        popup.getMenu().add(0,0,0,number == null ? "" : number).setEnabled(false);
+        popup.getMenu().add(0,1,1,"Call details").setIcon(android.R.drawable.ic_menu_info_details);
+        popup.getMenu().add(0,2,2,"Copy number").setIcon(android.R.drawable.ic_menu_save).setEnabled(valid);
+        popup.getMenu().add(0,3,3,"Edit number before call").setIcon(android.R.drawable.ic_menu_edit).setEnabled(valid);
+        popup.getMenu().add(0,4,4,"Block or report").setIcon(android.R.drawable.ic_menu_close_clear_cancel).setEnabled(valid);
+        popup.getMenu().add(0,5,5,"Delete call log").setIcon(android.R.drawable.ic_menu_delete);
+        if(Build.VERSION.SDK_INT >= 29) popup.setForceShowIcon(true);
+        popup.setOnMenuItemClickListener(menu -> {
+            switch(menu.getItemId()) {
+                case 1: openCallDetails(item); return true;
+                case 2:
+                    android.content.ClipboardManager clipboard=(android.content.ClipboardManager)
+                            requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    if(clipboard!=null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone number",number));
+                    return true;
+                case 3: openCallbackDialer(item); return true;
+                case 4:
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Block or report")
+                        .setItems(new String[]{"Block number","Report as spam"},(dialog,which)->{
+                            android.content.Context ctx=requireContext().getApplicationContext();
+                            new Thread(()->{
+                                com.tridev.callsecurepro.protection.ProtectionRepository repository=
+                                        new com.tridev.callsecurepro.protection.ProtectionRepository(ctx);
+                                boolean ok=false;
+                                try {
+                                    if(which==0) repository.setBlocked(number,true); else repository.addSpamReport(number);
+                                    ok=true;
+                                } catch(RuntimeException ignored) {}
+                                boolean success=ok;
+                                android.app.Activity activity=getActivity();
+                                if(activity!=null) activity.runOnUiThread(()->Toast.makeText(ctx,success?(which==0?"Number blocked":"Reported locally as spam"):"Unable to update protection",Toast.LENGTH_SHORT).show());
+                            }).start();
+                        }).setNegativeButton(android.R.string.cancel,null).show();
+                    return true;
+                case 5:
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Delete call log?").setMessage("Only this call history entry will be removed.")
+                        .setNegativeButton(android.R.string.cancel,null)
+                        .setPositiveButton("Delete",(dialog,which)->{
+                            if(ContextCompat.checkSelfPermission(requireContext(),Manifest.permission.WRITE_CALL_LOG)==PackageManager.PERMISSION_GRANTED)
+                                deleteCallEntry(item);
+                            else { pendingDelete=item; deleteCallPermission.launch(Manifest.permission.WRITE_CALL_LOG); }
+                        }).show();
+                    return true;
+                default: return false;
+            }
+        });
+        popup.show();
+    }
+
+    private void deleteCallEntry(CallHistoryItem item) {
+        android.content.Context ctx=requireContext().getApplicationContext();
+        new Thread(()->{
+            boolean removed=false;
+            try { removed=ctx.getContentResolver().delete(
+                    android.content.ContentUris.withAppendedId(CallLog.Calls.CONTENT_URI,item.getId()),null,null)>0;
+            } catch (RuntimeException ignored) {}
+            boolean success=removed;
+            android.app.Activity activity=getActivity();
+            if(activity!=null) activity.runOnUiThread(()->{
+                if(binding==null)return;
+                Toast.makeText(ctx,success?"Call log deleted":"Unable to delete call log",Toast.LENGTH_SHORT).show();
+                if(success)loadCallHistory();
+            });
+        }).start();
     }
 
     private void openCallDetails(@NonNull CallHistoryItem item) {
