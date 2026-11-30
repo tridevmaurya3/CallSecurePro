@@ -604,6 +604,8 @@ public class CallsFragment extends Fragment {
         }
     }
 
+    private CallHistoryItem pendingDelete;
+
     private final ActivityResultLauncher<String> deleteCallPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 CallHistoryItem item = pendingDelete;
@@ -611,7 +613,6 @@ public class CallsFragment extends Fragment {
                 if (granted && item != null && isAdded()) deleteCallEntry(item);
                 else if (isAdded()) Toast.makeText(requireContext(), "Call log write access is required.", Toast.LENGTH_SHORT).show();
             });
-    private CallHistoryItem pendingDelete;
 
     private void showCallActions(View anchor, CallHistoryItem item) {
         android.widget.PopupMenu popup = new android.widget.PopupMenu(requireContext(), anchor);
